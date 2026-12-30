@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "verified_at": "2026-12-30",
+  "status": "source_reviewed_integration_unverified",
+  "hermes_baseline": ">=1.0.0 (candidate; combined compatibility not verified)",
+  "components": [
+    {
+      "id": "hermes-guide",
+      "role": "diagnostics",
+      "repo": "iap/hermes-guide",
+      "ref": "3ce86a7ba08c38810e0cf0394d8b9700e3aba9d6",
+      "license": "MIT",
+      "version": "0.10.5",
+      "required": "Hermes >=0.21",
+      "docs": [
+        "README.md",
+        "plugin.yaml"
+      ],
+      "purpose": "Read-only diagnostics and separately installed troubleshooting playbooks.",
+      "setup": "Review the pinned plugin, then enable it only in a disposable Hermes profile. Start with hermes guide --fast; leave proactive and deep hooks off.",
+      "verification": "Inspect the JSON status and finding IDs; unknown is not healthy. Do not execute deep hooks.",
+      "risk": "Diagnostic output may contain local paths or configuration details. Review before sharing.",
+      "probe": null
+    },
+    {
+      "id": "turbofit",
+      "role": "local-inference",
+      "repo": "SouthpawIN/turbofit",
+      "ref": "75628d18a7436cd1e775daabe66228511ace0652",
+      "license": "MIT",
+      "version": "2.4.1",
+      "required": "Hermes plugin + compatible runtime and hardware",
+      "docs": [
+        "README.md",
+        "plugin.yaml",
+        "references/engine-platform-matrix.json"
+      ],
+      "purpose": "Hardware-aware model selection, runtime coordination and pressure fallback.",
+      "setup": "Review the hardware proposal first. Require publish_tailnet: false, local-only serving, exact model license/size, and a budget before setup or downloads.",
+      "verification": "GET /v1/models followed by an explicitly approved synthetic completion and resource-pressure test.",
+      "risk": "The reviewed upstream README says tailnet publishing is enabled by default. Setup downloads weights and configures runtimes. Do not invoke setup automatically.",
+      "probe": {
+        "port": 8091,
+        "path": "/v1/models",
+        "kind": "models"
+      }
+    },
+    {
+      "id": "forage",
+      "role": "web-retrieval",
+      "repo": "aldemaroc/forage",
+      "ref": "52a543779b259bfc77f2a94cacd0128a7f0d12aa",
+      "license": "AGPL-3.0",
+      "version": null,
+      "required": "Docker Engine 24+ / Compose v2 for upstream container deployment",
+      "docs": [
+        "README.md",
+        "docs/api/native.md",
+        "docs/integrations/hermes.md",
+        "config.example.yaml"
+      ],
+      "purpose": "Separate HTTP service for search and Markdown extraction; optional Hermes web provider.",
+      "setup": "Keep the AGPL service separate; review a version-pinned image or source build. Publish only to loopback, enable authentication, retain allow_private_targets: false, and enable respect_robots.",
+      "verification": "GET /health, then separately approved public synthetic search and extraction; reject private/metadata targets.",
+      "risk": "Local service still makes outgoing web requests. Respect website permissions, robots and rate limits; no evasion. No Forage code or image is redistributed here.",
+      "probe": {
+        "port": 3672,
+        "path": "/health",
+        "kind": "forage"
+      }
+    },
+    {
+      "id": "memory-os",
+      "role": "durable-memory",
+      "repo": "ClaudioDrews/memory-os",
+      "ref": "1f6a1178b095f3416b1b318c5a838ef94c219a64",
+      "license": "MIT",
+      "version": "0.4.0 (README)",
+      "required": "Qdrant, Redis/ARQ and an embedding backend; Hermes version-specific installer",
+      "docs": [
+        "README.md",
+        "setup/install.md",
+        "icarus/plugin.yaml"
+      ],
+      "purpose": "Seven-layer memory with retrieved conversation, facts, wiki and vector recall.",
+      "setup": "Review installer and dependencies in isolation; use disposable conversation data and local embeddings, authenticated local stores, backup and deletion tests. Do not run curl | bash or modify production Hermes.",
+      "verification": "Write synthetic facts, recall later, reject unrelated prompt, correct superseded fact, remove deleted/archived conversation, verify no cross-profile recall.",
+      "risk": "Stored memory is untrusted context, not instruction authority. Hindsight is a distinct optional provider; this kit does not claim compatibility with the Afterthought Hindsight integration.",
+      "probe": null
+    },
+    {
+      "id": "afterthought",
+      "role": "proactive-followup",
+      "repo": "MrNutellaKeks/hermes-afterthought",
+      "ref": "5bed507b2cdcbcae74d56feafd94e99d5d8ed36f",
+      "license": "MIT",
+      "version": "0.6.1",
+      "required": "Hermes >=1.0.0 + selected messaging destination",
+      "docs": [
+        "README.md",
+        "plugin.yaml",
+        "docs/privacy-and-cost.md",
+        "docs/hindsight.md"
+      ],
+      "purpose": "Track unfinished promises and review-due items, research and filter candidate notes.",
+      "setup": "Last, in isolated profile. Start with idea_hour: -1, gmail: false, google_calendar: false, phone_calendar: false, phone_reminders: false, hindsight: false, look_ahead: false. No extra profiles or extra tools. Configure a test-only message target only after approval.",
+      "verification": "Synthetic promise -> source checked -> one test notification; repeat and stale evidence suppressed, pause and mute verified. Human approves any write.",
+      "risk": "Finished chat excerpts go to the configured cron model; background LLM calls can consume substantial tokens, even if delivery stays quiet. Cron jobs and delivery are opt-in.",
+      "probe": null
+    }
+  ]
+}
